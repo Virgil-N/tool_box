@@ -18,6 +18,6 @@ pub fn uuid_v4(io: std.Io, allocator: std.mem.Allocator) ![]const u8 {
     return try allocator.dupe(u8, &hex);
 }
 
-test "common" {
+test "package_common" {
     try std.testing.expectEqual("common", "common");
 }

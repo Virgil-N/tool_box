@@ -77,7 +77,7 @@ pub fn travers(gpa: std.mem.Allocator, io: std.Io, text: []const u8, dir_paths: 
     }
 }
 
-test {
+test "package_file" {
     try std.testing.expect(std.mem.eql(u8, "file", "file"));
     std.debug.print("test running\n", .{});
 }
