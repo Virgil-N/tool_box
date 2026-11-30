@@ -6,7 +6,7 @@ const std = @import("std");
 pub fn uuid_v4_(io: std.Io) ![32]u8 {
     var b: [16]u8 = undefined;
 
-    std.Io.random(io, &b);
+    try std.Io.randomSecure(io, &b);
 
     // 版本 4 (0100) + 变体 10
     b[6] = (b[6] & 0x0F) | 0x40;
