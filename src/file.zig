@@ -1,4 +1,4 @@
-//! 这是一个工具包，提供根据关键词和一组目录路径找出目录中文件路径和名称中包含关键词的方法
+//! 提供根据关键词和一组目录路径找出目录中文件路径和名称中包含关键词的方法
 
 const std = @import("std");
 
@@ -47,6 +47,11 @@ pub fn search(init: std.process.Init) !void {
 }
 
 /// 遍历指定的目录，返回路径匹配到搜索文本的自定义实体动态数组
+///
+/// Parameters
+/// - text: 搜索关键词
+/// - dir_paths: 所有搜索目录路径
+/// - data_map: 返回匹配到的路径，根据所在目录划分
 pub fn travers(gpa: std.mem.Allocator, io: std.Io, text: []const u8, dir_paths: [][]const u8, data_map: *std.StringArrayHashMapUnmanaged([]Matched)) !void {
     for (dir_paths) |dir_path| {
         var matched_list = std.ArrayList(Matched).empty;
@@ -77,7 +82,6 @@ pub fn travers(gpa: std.mem.Allocator, io: std.Io, text: []const u8, dir_paths: 
     }
 }
 
-test {
+test "simple" {
     try std.testing.expect(std.mem.eql(u8, "file", "file"));
-    std.debug.print("test running\n", .{});
 }

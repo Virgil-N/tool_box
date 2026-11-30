@@ -11,13 +11,13 @@ pub fn build(b: *std.Build) void {
     });
 
     // 库测试
-    const run_mod_tests = b.addRunArtifact(mod_tests);
+    const add_run_mod_tests = b.addRunArtifact(mod_tests);
     const mod_tests_step = b.step("mod_test", "Run mod tests");
-    mod_tests_step.dependOn(&run_mod_tests.step);
+    mod_tests_step.dependOn(&add_run_mod_tests.step);
 
     // 添加可执行文件
     const exe = b.addExecutable(.{
-        .name = "tool_box",
+        .name = "tool_box_exe",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main.zig"),
             .target = target,
@@ -30,25 +30,30 @@ pub fn build(b: *std.Build) void {
 
     b.installArtifact(exe);
 
+    const add_run = b.addRunArtifact(exe);
+    add_run.step.dependOn(b.getInstallStep());
+    add_run.addPassthruArgs();
+
     const run_step = b.step("run", "Run the app");
-    const run_cmd = b.addRunArtifact(exe);
-
-    run_step.dependOn(&run_cmd.step);
-
-    run_cmd.step.dependOn(b.getInstallStep());
-    run_cmd.addPassthruArgs();
+    run_step.dependOn(&add_run.step);
 
     const exe_tests = b.addTest(.{
         .root_module = exe.root_module,
     });
 
     // 可执行相关测试
-    const run_exe_tests = b.addRunArtifact(exe_tests);
+    const add_run_exe_tests = b.addRunArtifact(exe_tests);
     const exe_tests_step = b.step("exe_test", "Run exe tests");
-    exe_tests_step.dependOn(&run_exe_tests.step);
+    exe_tests_step.dependOn(&add_run_exe_tests.step);
 
     // 所有的测试
     const all_tests_step = b.step("all_test", "Run all tests");
-    all_tests_step.dependOn(&run_mod_tests.step);
-    all_tests_step.dependOn(&run_exe_tests.step);
+    all_tests_step.dependOn(&add_run_mod_tests.step);
+    all_tests_step.dependOn(&add_run_exe_tests.step);
+
+    // 生成文档
+    const docs_object = b.addObject(.{ .name = "root", .root_module = mod });
+    const docs_install = b.addInstallDirectory(.{ .source_dir = docs_object.getEmittedDocs(), .install_dir = .prefix, .install_subdir = "docs" });
+    const docs_step = b.step("docs", "Generate documentation");
+    docs_step.dependOn(&docs_install.step);
 }

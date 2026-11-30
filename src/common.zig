@@ -1,9 +1,9 @@
-//! 通用库
+//! 常用方法
 
 const std = @import("std");
 
 /// 生成 UUID v4（标准 128-bit 随机）
-pub fn uuid_v4(io: std.Io, allocator: std.mem.Allocator) ![]const u8 {
+pub fn uuid_v4_(io: std.Io) ![32]u8 {
     var b: [16]u8 = undefined;
 
     std.Io.random(io, &b);
@@ -14,8 +14,8 @@ pub fn uuid_v4(io: std.Io, allocator: std.mem.Allocator) ![]const u8 {
 
     // 格式化为字符串（简化版：直接 hex）
     var hex: [b.len * 2]u8 = undefined;
-    _ = try std.fmt.bufPrint(&hex, "{s}", .{std.fmt.bytesToHex(b, .lower)});
-    return try allocator.dupe(u8, &hex);
+    _ = try std.mem.print(&hex, "{s}", .{std.fmt.bytesToHex(b, .lower)});
+    return hex;
 }
 
 test "common" {
