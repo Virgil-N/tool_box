@@ -28,3 +28,6 @@ test-results
 # IDE
 .zed
 .vscode
+
+# Other
+.idea
