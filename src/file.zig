@@ -48,7 +48,7 @@ pub fn search(init: std.process.Init) !void {
 
 /// 遍历指定的目录，返回路径匹配到搜索文本的自定义实体动态数组
 ///
-/// Parameters
+/// ## Explain
 /// - text: 搜索关键词
 /// - dir_paths: 所有搜索目录路径
 /// - data_map: 返回匹配到的路径，根据所在目录划分
@@ -87,25 +87,25 @@ test "file" {
 }
 
 /// 获取或创建文件
-pub fn getOrCreateFile_(allocator: std.mem.Allocator, io: std.Io, file_path: []const u8) !std.Io.File {
+pub fn getOrCreateFile(allocator: std.mem.Allocator, io: std.Io, file_path: []const u8) !std.Io.File {
     const dot_index = std.mem.findLast(u8, file_path, "/");
     if (dot_index) |index| {
-        const dir = try getOrCreateDir_(allocator, io, file_path[0..index]);
+        const dir = try getOrCreateDir(allocator, io, file_path[0..index]);
         defer dir.close(io);
 
-        const file = try getOrCreateFileByDir_(io, dir, file_path[index + 1 ..]);
+        const file = try getOrCreateFileByDir(io, dir, file_path[index + 1 ..]);
         return file;
     } else {
-        const dir = try getOrCreateDir_(allocator, io, ".");
+        const dir = try getOrCreateDir(allocator, io, ".");
         defer dir.close(io);
 
-        const file = try getOrCreateFileByDir_(io, dir, file_path);
+        const file = try getOrCreateFileByDir(io, dir, file_path);
         return file;
     }
 }
 
 /// 获取或创建目录
-pub fn getOrCreateDir_(allocator: std.mem.Allocator, io: std.Io, data_path: []const u8) !std.Io.Dir {
+pub fn getOrCreateDir(allocator: std.mem.Allocator, io: std.Io, data_path: []const u8) !std.Io.Dir {
     const curr_path = try std.process.executableDirPathAlloc(io, allocator);
     defer allocator.free(curr_path);
 
@@ -151,7 +151,7 @@ pub fn getOrCreateDir_(allocator: std.mem.Allocator, io: std.Io, data_path: []co
 }
 
 /// 根据 Dir 获取或创建文件
-pub fn getOrCreateFileByDir_(io: std.Io, curr_dir: std.Io.Dir, file_name: []const u8) !std.Io.File {
+pub fn getOrCreateFileByDir(io: std.Io, curr_dir: std.Io.Dir, file_name: []const u8) !std.Io.File {
     // var opt_err: ?anyerror = null;
 
     const data_file = curr_dir.openFile(io, file_name, .{ .mode = .read_write }) catch |err| blk: {
@@ -192,10 +192,11 @@ pub const Count = struct {
 };
 
 /// 统计文件行数，单词数和字节数
-/// Parameters
+///
+/// ## Explain
 /// - file_path: 文件路径
 pub fn counter(allocator: std.mem.Allocator, io: std.Io, file_path: []const u8) !Count {
-    const file = try getOrCreateFile_(allocator, io, file_path);
+    const file = try getOrCreateFile(allocator, io, file_path);
     defer file.close(io);
 
     // 设置向量块大小

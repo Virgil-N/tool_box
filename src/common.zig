@@ -3,7 +3,7 @@
 const std = @import("std");
 
 /// 生成 UUID v4（标准 128-bit 随机）
-pub fn uuid_v4_(io: std.Io) ![32]u8 {
+pub fn uuid_v4(io: std.Io) ![32]u8 {
     var b: [16]u8 = undefined;
 
     try std.Io.randomSecure(io, &b);

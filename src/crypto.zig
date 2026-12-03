@@ -4,11 +4,11 @@ const std = @import("std");
 
 /// 密码学安全随机数生成器
 ///
-/// # Parameters
+/// ## Explain
 /// - `len`: 生成随机数长度
 /// - `max`: 每个数值的最大值(0 <= x <= 255)
 ///
-/// Example
+/// ## Examples
 /// ```zig
 /// const n = try random_number(io, 16, 127);
 /// ```
@@ -39,17 +39,17 @@ pub fn random_number(io: std.Io, comptime len: u32, comptime max: u32) ![len]u8 
 
 /// 密码学安全随机数生成器生成密码
 ///
-/// # Parameters
+/// ## Explain
 /// - charset: 随机数映射的字符串
 ///
-/// # Example
+/// ## Examples
 /// ```zig
 /// const n_1 = try generate_password_(allocator, io, "ABCabc_-+=");
 /// defer allocator.free(n_1);
 /// const n_2 = try generate_password_(allocator, io, null);
 /// defer allocator.free(n_2);
 /// ```
-pub fn generate_password_(allocator: std.mem.Allocator, io: std.Io, comptime charset: ?[]const u8) ![]const u8 {
+pub fn generate_password(allocator: std.mem.Allocator, io: std.Io, comptime charset: ?[]const u8) ![]const u8 {
     const preset_charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*-_";
 
     const set = if (charset) |value| value else preset_charset;
