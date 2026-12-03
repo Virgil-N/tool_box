@@ -55,7 +55,7 @@ pub fn search(init: std.process.Init) !void {
 pub fn travers(gpa: std.mem.Allocator, io: std.Io, text: []const u8, dir_paths: [][]const u8, data_map: *std.StringArrayHashMapUnmanaged([]Matched)) !void {
     for (dir_paths) |dir_path| {
         var matched_list = std.ArrayList(Matched).empty;
-        const root_dir = try std.Io.Dir.openDirAbsolute(io, dir_path, .{ .iterate = true });
+        const root_dir = try std.Io.Dir.openDirAbsolute(io, dir_path, .{ .iterate = true, .follow_symlinks = false });
         defer root_dir.close(io);
 
         var walker = try root_dir.walk(gpa);
@@ -112,17 +112,15 @@ pub fn getOrCreateDir(allocator: std.mem.Allocator, io: std.Io, data_path: []con
     const abs_dir_path = try std.fs.path.join(allocator, &.{ curr_path, data_path });
     defer allocator.free(abs_dir_path);
 
-    std.debug.print("{s}\n", .{abs_dir_path});
-
     // var opt_err: ?anyerror = null;
 
-    const data_dir = std.Io.Dir.openDirAbsolute(io, abs_dir_path, .{ .iterate = true }) catch |err| blk: {
+    const data_dir = std.Io.Dir.openDirAbsolute(io, abs_dir_path, .{ .iterate = true, .follow_symlinks = false }) catch |err| blk: {
         // opt_err = err;
         switch (err) {
             error.FileNotFound => {
                 std.log.info("{s}", .{"Dir not found. Now creating."});
                 try std.Io.Dir.createDirAbsolute(io, abs_dir_path, .default_dir);
-                const new_dir = try std.Io.Dir.openDirAbsolute(io, abs_dir_path, .{ .iterate = true });
+                const new_dir = try std.Io.Dir.openDirAbsolute(io, abs_dir_path, .{ .iterate = true, .follow_symlinks = false });
                 break :blk new_dir;
             },
             error.BadPathName => {
@@ -154,7 +152,7 @@ pub fn getOrCreateDir(allocator: std.mem.Allocator, io: std.Io, data_path: []con
 pub fn getOrCreateFileByDir(io: std.Io, curr_dir: std.Io.Dir, file_name: []const u8) !std.Io.File {
     // var opt_err: ?anyerror = null;
 
-    const data_file = curr_dir.openFile(io, file_name, .{ .mode = .read_write }) catch |err| blk: {
+    const data_file = curr_dir.openFile(io, file_name, .{ .mode = .read_write, .follow_symlinks = false }) catch |err| blk: {
         // opt_err = err;
         switch (err) {
             error.FileNotFound => {
